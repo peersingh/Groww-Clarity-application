@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Groww Clarity — Interactive Prototype</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --surface-soft: #f6f7f9;
+      --border: #e5e8ec;
+      --text: #121417;
+      --text-muted: #5d6470;
+      --text-subtle: #7c8491;
+      --green: #00b386;
+      --green-dark: #009973;
+      --green-soft: #e6f8f3;
+      --green-border: #b3ebd9;
+      --amber-bg: #fff8eb;
+      --amber-border: #f5d89a;
+      --amber-text: #855800;
+      --red-soft: #fdeeee;
+      --red-text: #b42318;
+      --shadow-sm: 0 1px 3px rgba(18, 20, 23, 0.06);
+      --shadow-md: 0 8px 28px rgba(18, 20, 23, 0.10);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --phone-max: 430px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0e12;
+        --surface: #14181f;
+        --surface-soft: #1b212b;
+        --border: #2a313d;
+        --text: #f3f5f8;
+        --text-muted: #a6b0bf;
+        --text-subtle: #7f8a9a;
+        --green: #00c896;
+        --green-dark: #00b386;
+        --green-soft: #102a24;
+        --green-border: #1e5749;
+        --amber-bg: #2a2110;
+        --amber-border: #5c4416;
+        --amber-text: #f5c96b;
+        --red-soft: #2e1616;
+        --red-text: #f98e86;
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.45;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    .shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0;
+    }
+
+    @media (min-width: 520px) {
+      .shell {
+        padding: 20px 12px 32px;
+      }
+      .app-frame {
+        border-radius: 26px;
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-md);
+        min-height: 740px;
+        max-height: calc(100vh - 76px);
+        overflow-y: auto;
+      }
+    }
+
+    .app-frame {
+      width: 100%;
+      max-width: var(--phone-max);
+      min-height: 100vh;
+      background: var(--surface);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .desktop-note {
+      display: none;
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .desktop-note a {
+      color: var(--green);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .desktop-note a:hover { text-decoration: underline; }
+    @media (min-width: 520px) { .desktop-note { display: block; } }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #00d09c 0%, #5367ff 100%);
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #00d09c;
+      left: -4px;
+      top: -4px;
+    }
+
+    .icon-btn {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .icon-btn:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--green);
+      outline-offset: 2px;
+    }
+
+    .content {
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      background: var(--green);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 650;
+      padding: 13px 16px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn-primary:hover { background: var(--green-dark); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-secondary {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 11px 14px;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { background: var(--surface-soft); }
+
+    .btn-link {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 4px 2px;
+      text-decoration: underline;
+    }
+
+    /* Hero card on Home */
+    .clarity-hero {
+      border: 1.5px solid var(--green-border);
+      background: var(--green-soft);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      align-self: flex-start;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 650;
+      background: var(--surface);
+      color: var(--green-dark);
+      border: 1px solid var(--green-border);
+    }
+
+    .clarity-hero h1 {
+      margin: 2px 0 0;
+      font-size: 22px;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .clarity-hero .subtitle {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .clarity-hero .small-copy {
+      margin: 0 0 6px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .resume-status {
+      font-size: 12.5px;
+      color: var(--green-dark);
+      font-weight: 600;
+      margin: 0 0 2px;
+    }
+
+    .home-tabs {
+      display: flex;
+      gap: 18px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .home-tabs .active {
+      color: var(--text);
+      position: relative;
+    }
+    .home-tabs .active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -9px;
+      height: 2px;
+      background: var(--green);
+      border-radius: 2px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 2px 0 0;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .mini-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .mini-card .name { font-size: 13px; font-weight: 650; }
+    .mini-card .meta { font-size: 11.5px; color: var(--text-muted); }
+    .mini-card .val { font-size: 14px; font-weight: 700; margin-top: 4px; }
+
+    .disclaimer-bar {
+      font-size: 11.5px;
+      color: var(--text-subtle);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+    }
+
+    /* Chat overlay */
+    .chat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .bubble {
+      max-width: 90%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .bubble.ai {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+    .bubble.user {
+      background: var(--green-soft);
+      border: 1px solid var(--green-border);
+      color: var(--text);
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+      font-weight: 500;
+    }
+
+    .fork-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .fork-btn {
+      width: 100%;
+      text-align: left;
+      padding: 15px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .fork-btn:hover {
+      border-color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 550;
+      cursor: pointer;
+    }
+    .chip:hover {
+      border-color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .chat-input-row input {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      min-width: 0;
+    }
+    .chat-input-row button {
+      border: none;
+      border-radius: 10px;
+      background: var(--green);
+      color: #fff;
+      font-weight: 650;
+      padding: 0 15px;
+      cursor: pointer;
+      font-size: 13.5px;
+    }
+
+    .path-card {
+      border: 1.5px solid var(--green-border);
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+    .path-card h2 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: -0.015em;
+    }
+    .path-card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    /* Practice Mode */
+    .practice-banner {
+      background: var(--text);
+      color: var(--surface);
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 8px 12px;
+      letter-spacing: 0.01em;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .coach-card {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: var(--radius-md);
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .coach-step {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--green-dark);
+    }
+    .coach-prompt {
+      font-size: 14px;
+      font-weight: 650;
+      margin: 0;
+    }
+    .coach-feedback {
+      font-size: 12.5px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-top: 2px;
+    }
+    .coach-feedback.wrong {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: var(--amber-text);
+    }
+    .coach-feedback.correct {
+      background: var(--green-soft);
+      border: 1px solid var(--green-border);
+      color: var(--green-dark);
+    }
+
+    .path-switcher {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--text-subtle);
+    }
+    .path-switcher button {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .path-switcher button.active {
+      border-color: var(--green);
+      background: var(--green-soft);
+      color: var(--green-dark);
+    }
+
+    .mockup {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tap-zone {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .tap-zone:hover { border-color: #98a2b3; }
+    .tap-zone.found {
+      border-color: var(--green);
+      background: var(--green-soft);
+    }
+    .tap-zone.wrong-flash {
+      border-color: #e5a93c;
+      background: var(--amber-bg);
+    }
+
+    .mock-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .mock-title { font-size: 15px; font-weight: 700; margin: 0; }
+    .mock-sub { font-size: 11.5px; color: var(--text-subtle); margin: 2px 0 0; }
+
+    .mock-chart {
+      height: 76px;
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      padding: 8px 6px 4px;
+    }
+    .bar {
+      flex: 1;
+      border-radius: 3px 3px 0 0;
+      background: var(--green);
+      opacity: 0.78;
+    }
+
+    .mock-actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .btn-sell-mock {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .btn-start-mock {
+      border: none;
+      background: var(--green);
+      color: #fff;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-start-mock.found {
+      outline: 3px solid var(--green-border);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 16, 22, 0.52);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+    .modal {
+      width: 100%;
+      max-width: 360px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 18px 18px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .modal h2 { margin: 0; font-size: 19px; letter-spacing: -0.015em; }
+    .modal p { margin: 0; font-size: 14px; color: var(--text-muted); }
+
+    /* Clarity Check */
+    textarea.clarity-box {
+      width: 100%;
+      min-height: 112px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--surface-soft);
+      resize: vertical;
+    }
+
+    .check-card {
+      border: 1px solid var(--green-border);
+      background: var(--green-soft);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .lesson-card {
+      border: 1px solid var(--amber-border);
+      background: var(--amber-bg);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      color: var(--text);
+    }
+
+    .checklist-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13.5px;
+      background: var(--surface);
+      border: 1px solid var(--green-border);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+    .checkmark {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--green);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .summary-table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 13px;
+      font-size: 13.5px;
+      border-bottom: 1px solid var(--border);
+    }
+    .summary-row:last-child { border-bottom: none; }
+    .summary-row .k { color: var(--text-muted); }
+    .summary-row .v { font-weight: 650; text-align: right; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 390px;
+      width: calc(100% - 28px);
+      background: var(--text);
+      color: var(--surface);
+      padding: 12px 15px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      z-index: 60;
+      text-align: center;
+    }
+
+    .hidden { display: none !important; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <main class="app-frame" id="app" aria-live="polite"></main>
+    <p class="desktop-note">
+      Interactive prototype for <strong>Groww Clarity</strong> (fictional sample data, built-in fallback rules) •
+      <a href="https://github.com/peersingh/Groww-Clarity-application" target="_blank" rel="noopener noreferrer">GitHub Repo</a> •
+      <a href="https://claude.ai/artifact/X2rD8KaMpEEr9VJJnRuxQm" target="_blank" rel="noopener noreferrer">Original Claude Artifact</a>
+    </p>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="assertive"></div>
+
+  <script src="./clarity-engine.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const Engine = window.GrowwClarityEngine;
+      const STORAGE_KEY = 'groww_clarity_prototype_state_v1';
+
+      const QUESTIONS = [
+        {
+          id: 'purpose',
+          text: 'What is this money for?',
+          chips: ['Long-term wealth', 'A goal in 2–5 years', 'Monthly salary saving', 'Just exploring']
+        },
+        {
+          id: 'horizon',
+          text: 'When might you need it?',
+          chips: ['Within 1 year', '1 to 3 years', '3 to 5 years', '5+ years']
+        },
+        {
+          id: 'drop',
+          text: 'If ₹1,000 became ₹800 tomorrow, what would you do?',
+          chips: ['Wait and see', 'Invest a bit more', 'Take it out', 'Not sure yet']
+        }
+      ];
+
+      function defaultState() {
+        return {
+          screen: 'home', // home | chat | practice | clarity | handoff
+          chatStage: 'fork', // fork | heard_detail | q0 | q1 | q2 | routed
+          forkChoice: null, // heard | no_idea
+          heardChip: '',
+          heardText: '',
+          answers: [],
+          messages: [],
+          selectedPath: 'sip',
+          practiceTaskIndex: 0, // 0, 1, 2
+          practiceCompletedTasks: [],
+          practiceCompleteModal: false,
+          practiceFeedback: null, // { type: 'wrong'|'correct', text: string, target: string }
+          clarityInput: '',
+          clarityResult: null,
+          claritySkipped: false,
+          orderAmount: '',
+          handoffConfirmed: false
+        };
+      }
+
+      // Safe localStorage wrapper (handles private browsing / blocked storage)
+      function loadState() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          return Object.assign(defaultState(), parsed);
+        } catch (_err) {
+          return defaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_err) {
+          // Storage blocked (e.g., private window): app continues to work without persistence
+        }
+      }
+
+      let state = loadState();
+      let toastTimer = null;
+      let advanceTimer = null;
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 5000);
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function hasStarted() {
+        return state.messages.length > 0 || state.chatStage !== 'fork' || state.practiceCompletedTasks.length > 0 || state.clarityResult !== null || state.handoffConfirmed;
+      }
+
+      function resumeLocationLabel() {
+        if (state.handoffConfirmed) return 'Order preview completed';
+        if (state.clarityResult || state.practiceCompleteModal || state.practiceCompletedTasks.length >= 3) {
+          return 'Clarity Check';
+        }
+        if (state.practiceCompletedTasks.length > 0 || state.chatStage === 'routed') {
+          const taskNum = Math.min(state.practiceTaskIndex + 1, 3);
+          return `Practice Mode (${Engine.PATH_META[state.selectedPath].shortLabel}) — Task ${taskNum} of 3`;
+        }
+        if (state.chatStage.startsWith('q')) {
+          const idx = Number(state.chatStage.slice(1)) + 1;
+          return `Routing — Question ${idx} of 3`;
+        }
+        if (state.chatStage === 'heard_detail') return 'Routing — What you heard about';
+        return 'Getting started';
+      }
+
+      function goToScreen(nextScreen) {
+        clearTimeout(advanceTimer);
+        state.screen = nextScreen;
+        saveState();
+        render();
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+
+      function resetAll() {
+        clearTimeout(advanceTimer);
+        state = defaultState();
+        saveState();
+        render();
+      }
+
+      function startOrResumeClarity() {
+        if (!hasStarted()) {
+          state.messages = [
+            { role: 'ai', text: 'Let’s make your first investment clear. What brings you here today?' }
+          ];
+          state.chatStage = 'fork';
+          goToScreen('chat');
+          return;
+        }
+        // Reopening after finishing practice goes directly to Clarity Check
+        if (state.practiceCompletedTasks.length >= 3 && !state.handoffConfirmed) {
+          state.practiceCompleteModal = false;
+          goToScreen('clarity');
+          return;
+        }
+        if (state.practiceCompletedTasks.length > 0 && state.practiceCompletedTasks.length < 3) {
+          goToScreen('practice');
+          return;
+        }
+        if (state.chatStage === 'routed') {
+          goToScreen('chat');
+          return;
+        }
+        goToScreen('chat');
+      }
+
+      function pushAiMessage(text) {
+        state.messages.push({ role: 'ai', text });
+      }
+
+      function pushUserMessage(text) {
+        state.messages.push({ role: 'user', text });
+      }
+
+      function handleForkChoice(choice) {
+        state.forkChoice = choice;
+        if (choice === 'heard') {
+          pushUserMessage('I heard about something I want to invest in');
+          pushAiMessage('Got it. What did you hear about? Tap one option or type a short reply.');
+          state.chatStage = 'heard_detail';
+        } else {
+          pushUserMessage('I have no idea where to start');
+          pushAiMessage('That’s completely normal. ' + QUESTIONS[0].text);
+          state.chatStage = 'q0';
+        }
+        saveState();
+        render();
+      }
+
+      function handleHeardDetail(chipLabel, typed) {
+        const display = (typed || chipLabel || '').trim();
+        if (!display) return;
+        if (chipLabel) state.heardChip = chipLabel;
+        if (typed) state.heardText = typed;
+        pushUserMessage(display);
+        pushAiMessage(QUESTIONS[0].text);
+        state.chatStage = 'q0';
+        saveState();
+        render();
+      }
+
+      function handleQuestionAnswer(qIndex, answerText) {
+        const clean = (answerText || '').trim();
+        if (!clean) return;
+        state.answers[qIndex] = clean;
+        pushUserMessage(clean);
+
+        if (qIndex < QUESTIONS.length - 1) {
+          const nextIdx = qIndex + 1;
+          pushAiMessage(QUESTIONS[nextIdx].text);
+          state.chatStage = 'q' + nextIdx;
+        } else {
+          // Run routing through built-in router + safety filter
+          const routedPath = Engine.routeUser({
+            chip: state.heardChip,
+            heardText: state.heardText,
+            answers: state.answers
+          });
+          const filtered = Engine.safetyFilter({
+            path: routedPath,
+            reply: 'You don’t need to learn everything today. Let’s start with one part of Groww that is relevant to you.'
+          }, {
+            chip: state.heardChip,
+            heardText: state.heardText,
+            answers: state.answers
+          });
+          state.selectedPath = filtered.path;
+          pushAiMessage(filtered.reply);
+          state.chatStage = 'routed';
+        }
+        saveState();
+        render();
+      }
+
+      function startPractice(pathId) {
+        if (pathId && Engine.PATH_META[pathId]) {
+          state.selectedPath = pathId;
+        }
+        state.practiceTaskIndex = 0;
+        state.practiceCompletedTasks = [];
+        state.practiceCompleteModal = false;
+        state.practiceFeedback = null;
+        goToScreen('practice');
+      }
+
+      function switchPracticePath(pathId) {
+        if (!Engine.PATH_META[pathId]) return;
+        clearTimeout(advanceTimer);
+        state.selectedPath = pathId;
+        state.practiceTaskIndex = 0;
+        state.practiceCompletedTasks = [];
+        state.practiceCompleteModal = false;
+        state.practiceFeedback = null;
+        saveState();
+        render();
+      }
+
+      function handlePracticeTap(targetId) {
+        clearTimeout(advanceTimer);
+        const meta = Engine.PATH_META[state.selectedPath];
+        const currentTask = meta.tasks[state.practiceTaskIndex];
+        if (!currentTask) return;
+
+        if (targetId === currentTask.id) {
+          if (!state.practiceCompletedTasks.includes(currentTask.id)) {
+            state.practiceCompletedTasks.push(currentTask.id);
+          }
+          state.practiceFeedback = {
+            type: 'correct',
+            text: currentTask.correctCopy,
+            target: targetId
+          };
+          saveState();
+          render();
+
+          advanceTimer = setTimeout(() => {
+            if (state.practiceTaskIndex < meta.tasks.length - 1) {
+              state.practiceTaskIndex += 1;
+              state.practiceFeedback = null;
+            } else {
+              state.practiceCompleteModal = true;
+            }
+            saveState();
+            render();
+          }, 1150);
+        } else {
+          state.practiceFeedback = {
+            type: 'wrong',
+            text: Engine.getWrongTapMessage(state.selectedPath, currentTask.id, targetId),
+            target: targetId
+          };
+          saveState();
+          render();
+        }
+      }
+
+      function advancePracticeNow() {
+        clearTimeout(advanceTimer);
+        const meta = Engine.PATH_META[state.selectedPath];
+        if (state.practiceTaskIndex < meta.tasks.length - 1) {
+          state.practiceTaskIndex += 1;
+          state.practiceFeedback = null;
+        } else {
+          state.practiceCompleteModal = true;
+        }
+        saveState();
+        render();
+      }
+
+      function openClarityFromModal() {
+        state.practiceCompleteModal = false;
+        state.clarityResult = null;
+        state.claritySkipped = false;
+        goToScreen('clarity');
+      }
+
+      function submitClarityCheck(overrideText) {
+        const text = typeof overrideText === 'string' ? overrideText : state.clarityInput;
+        state.clarityInput = text;
+        if (!text.trim()) return;
+        state.clarityResult = Engine.evaluateClarity(text);
+        state.claritySkipped = false;
+        saveState();
+        render();
+      }
+
+      function skipClarityAndContinue() {
+        state.claritySkipped = true;
+        state.orderAmount = Engine.PATH_META[state.selectedPath].defaultAmount;
+        state.handoffConfirmed = false;
+        goToScreen('handoff');
+      }
+
+      function continueToInvest() {
+        state.claritySkipped = false;
+        state.orderAmount = Engine.PATH_META[state.selectedPath].defaultAmount;
+        state.handoffConfirmed = false;
+        goToScreen('handoff');
+      }
+
+      function confirmMockOrder() {
+        state.handoffConfirmed = true;
+        saveState();
+        render();
+        showToast('First step complete. This is a prototype. No real transaction was made.');
+      }
+
+      // --- Render views ---
+
+      function renderHome() {
+        const started = hasStarted();
+        const ctaText = started ? 'Continue Clarity' : 'Start Clarity';
+        const resumeNote = started
+          ? `<p class="resume-status">Where you stopped: ${escapeHtml(resumeLocationLabel())}</p>`
+          : '';
+
+        return `
+          <header class="topbar">
+            <div class="brand">
+              <span class="brand-mark" aria-hidden="true"></span>
+              <span>Groww</span>
+            </div>
+            <span class="pill" style="background:var(--surface-soft);color:var(--text-muted);border-color:var(--border);">Prototype</span>
+          </header>
+
+          <div class="content">
+            <section class="clarity-hero" aria-label="Invest with Clarity">
+              <span class="pill">New user guide</span>
+              <h1>Invest with Clarity</h1>
+              <p class="subtitle">Understand it. Practice it. Then invest.</p>
+              <p class="small-copy">Your first investment, one clear step at a time. No real money in Practice Mode.</p>
+              ${resumeNote}
+              <button class="btn-primary" id="btn-start-clarity">${ctaText}</button>
+              ${started ? `<div style="display:flex;justify-content:flex-end;"><button class="btn-link" id="btn-reset-all">Start over</button></div>` : ''}
+            </section>
+
+            <nav class="home-tabs" aria-label="Product sections">
+              <span class="active">Explore</span>
+              <span>Stocks</span>
+              <span>Mutual Funds</span>
+              <span>IPO</span>
+            </nav>
+
+            <h2 class="section-title">Popular sections (sample data)</h2>
+            <div class="card-grid">
+              <div class="mini-card">
+                <span class="name">Index SIP</span>
+                <span class="meta">Fictional sample</span>
+                <span class="val">₹500 / mo</span>
+              </div>
+              <div class="mini-card">
+                <span class="name">Large Cap Fund</span>
+                <span class="meta">Fictional sample</span>
+                <span class="val">NAV ₹68.45</span>
+              </div>
+              <div class="mini-card">
+                <span class="name">Kaveri Retail</span>
+                <span class="meta">Sample stock</span>
+                <span class="val">₹486.20</span>
+              </div>
+              <div class="mini-card">
+                <span class="name">Narmada Solar</span>
+                <span class="meta">Sample IPO</span>
+                <span class="val">₹240–₹252</span>
+              </div>
+            </div>
+
+            <div class="disclaimer-bar">
+              All names, prices, and orders in this prototype are fictional samples. Groww Clarity provides learning paths only — never investment advice.
+            </div>
+          </div>
+        `;
+      }
+
+      function renderChat() {
+        const meta = Engine.PATH_META[state.selectedPath];
+        const messagesHtml = state.messages.map(m =>
+          `<div class="bubble ${m.role}">${escapeHtml(m.text)}</div>`
+        ).join('');
+
+        let controlsHtml = '';
+
+        if (state.chatStage === 'fork') {
+          controlsHtml = `
+            <div class="fork-options">
+              <button class="fork-btn" data-fork="heard">
+                <span>I heard about something I want to invest in</span>
+                <span aria-hidden="true">→</span>
+              </button>
+              <button class="fork-btn" data-fork="no_idea">
+                <span>I have no idea where to start</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          `;
+        } else if (state.chatStage === 'heard_detail') {
+          controlsHtml = `
+            <div class="chips">
+              <button class="chip" data-heard-chip="A stock">A stock</button>
+              <button class="chip" data-heard-chip="A mutual fund or SIP">A mutual fund or SIP</button>
+              <button class="chip" data-heard-chip="An IPO">An IPO</button>
+            </div>
+            <form class="chat-input-row" id="chat-form">
+              <label for="chat-input" class="sr-only">Type what you heard about</label>
+              <input id="chat-input" type="text" placeholder="Or type a short reply..." maxlength="120" />
+              <button type="submit">Send</button>
+            </form>
+          `;
+        } else if (state.chatStage.startsWith('q')) {
+          const qIdx = Number(state.chatStage.slice(1));
+          const q = QUESTIONS[qIdx];
+          controlsHtml = `
+            <div class="chips">
+              ${q.chips.map(c => `<button class="chip" data-q-idx="${qIdx}" data-q-chip="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('')}
+            </div>
+            <form class="chat-input-row" id="chat-form">
+              <label for="chat-input" class="sr-only">Type your answer</label>
+              <input id="chat-input" type="text" placeholder="Or type a short reply..." maxlength="120" />
+              <button type="submit">Send</button>
+            </form>
+          `;
+        } else if (state.chatStage === 'routed') {
+          controlsHtml = `
+            <section class="path-card" aria-label="Recommended starting learning path">
+              <span class="pill">Your starting path</span>
+              <h2>${escapeHtml(meta.title)}</h2>
+              <p>${escapeHtml(meta.cardSummary)}</p>
+              <button class="btn-primary" id="btn-start-practice">Start Practice</button>
+              <p class="disclaimer-bar" style="margin:0;">This is a learning path, not an investment recommendation.</p>
+            </section>
+          `;
+        }
+
+        return `
+          <header class="topbar">
+            <button class="icon-btn" id="btn-back-home">← Home</button>
+            <strong style="font-size:15px;">Clarity Guide</strong>
+            <button class="icon-btn" id="btn-reset-all">Reset</button>
+          </header>
+
+          <div class="content">
+            <div class="chat-list">${messagesHtml}</div>
+            ${controlsHtml}
+          </div>
+        `;
+      }
+
+      function renderPractice() {
+        const meta = Engine.PATH_META[state.selectedPath];
+        const task = meta.tasks[state.practiceTaskIndex];
+        const done = (id) => state.practiceCompletedTasks.includes(id);
+        const wrongFlash = (id) => state.practiceFeedback && state.practiceFeedback.type === 'wrong' && state.practiceFeedback.target === id;
+
+        const barHeights = [26, 32, 30, 38, 35, 44, 42, 48, 45, 56, 52, 62];
+        const chartHtml = barHeights.map(h => `<span class="bar" style="height:${h}%;"></span>`).join('');
+
+        const feedbackHtml = state.practiceFeedback ? `
+          <div class="coach-feedback ${state.practiceFeedback.type}">
+            ${escapeHtml(state.practiceFeedback.text)}
+            ${state.practiceFeedback.type === 'correct'
+              ? `<div style="margin-top:6px;"><button class="btn-link" id="btn-next-task" style="color:var(--green-dark);font-weight:700;">Continue →</button></div>`
+              : ''}
+          </div>
+        ` : '';
+
+        const middleZone = state.selectedPath === 'stocks'
+          ? `
+            <button class="tap-zone" data-tap="nav">
+              <div style="font-size:11.5px;color:var(--text-subtle);">${escapeHtml(meta.navLabel)} (sample)</div>
+              <div style="font-size:20px;font-weight:750;">${escapeHtml(meta.navValue)}</div>
+            </button>
+            <button class="tap-zone" data-tap="chart">
+              <div style="font-size:11px;color:var(--text-subtle);">Sample past price trend (illustrative only)</div>
+              <div class="mock-chart">${chartHtml}</div>
+            </button>
+          `
+          : state.selectedPath === 'ipo'
+            ? `
+              <button class="tap-zone" data-tap="nav">
+                <div style="font-size:11.5px;color:var(--text-subtle);">${escapeHtml(meta.navLabel)}</div>
+                <div style="font-size:19px;font-weight:750;">${escapeHtml(meta.navValue)}</div>
+              </button>
+              <button class="tap-zone" data-tap="dates">
+                <div style="font-size:12px;font-weight:650;">Sample IPO Dates</div>
+                <div style="font-size:12px;color:var(--text-muted);">Open: Sample Day 1 • Close: Sample Day 3</div>
+              </button>
+            `
+            : `
+              <button class="tap-zone" data-tap="nav">
+                <div style="font-size:11.5px;color:var(--text-subtle);">${escapeHtml(meta.navLabel)} (sample)</div>
+                <div style="font-size:20px;font-weight:750;">${escapeHtml(meta.navValue)}</div>
+              </button>
+              <button class="tap-zone" data-tap="chart">
+                <div style="font-size:11px;color:var(--text-subtle);">Sample past price trend (illustrative only)</div>
+                <div class="mock-chart">${chartHtml}</div>
+              </button>
+            `;
+
+        const actionRow = state.selectedPath === 'stocks'
+          ? `
+            <div class="mock-actions-row">
+              <button class="btn-sell-mock ${wrongFlash('sell') ? 'wrong-flash' : ''}" data-tap="sell">Sell</button>
+              <button class="btn-start-mock ${done('start') ? 'found' : ''}" data-tap="start">${escapeHtml(meta.ctaLabel)}</button>
+            </div>
+          `
+          : `
+            <button class="btn-start-mock ${done('start') ? 'found' : ''}" style="width:100%;" data-tap="start">${escapeHtml(meta.ctaLabel)}</button>
+          `;
+
+        const modalHtml = state.practiceCompleteModal ? `
+          <div class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="practice-done-title">
+            <div class="modal">
+              <span class="pill">Practice complete</span>
+              <h2 id="practice-done-title">You now know how this works.</h2>
+              <p>Before you invest, let’s check your clarity.</p>
+              <button class="btn-primary" id="btn-open-clarity" style="margin-top:6px;">Continue</button>
+            </div>
+          </div>
+        ` : '';
+
+        return `
+          <div class="practice-banner">Practice Mode • No real money</div>
+          <header class="topbar" style="top:34px;">
+            <button class="icon-btn" id="btn-back-home">← Home</button>
+            <strong style="font-size:14.5px;">${escapeHtml(meta.practiceScreenLabel)} Screen</strong>
+            <span style="font-size:12px;font-weight:650;color:var(--green-dark);">${state.practiceCompletedTasks.length}/3</span>
+          </header>
+
+          <div class="content">
+            <section class="coach-card" aria-label="Practice task instructions">
+              <span class="coach-step">Guided Practice • ${state.practiceTaskIndex + 1} of 3</span>
+              <p class="coach-prompt">${escapeHtml(task.prompt)}</p>
+              ${feedbackHtml}
+            </section>
+
+            <div class="path-switcher" aria-label="Preview another sample screen">
+              <span>Sample screens:</span>
+              ${Engine.ALLOWED_PATHS.map(pid => `
+                <button data-switch-path="${pid}" class="${pid === state.selectedPath ? 'active' : ''}">
+                  ${escapeHtml(Engine.PATH_META[pid].shortLabel)}
+                </button>
+              `).join('')}
+            </div>
+
+            <section class="mockup" aria-label="Sample Groww ${escapeHtml(meta.shortLabel)} interface">
+              <button class="tap-zone" data-tap="fund_info">
+                <div class="mock-head">
+                  <div>
+                    <p class="mock-title">${escapeHtml(meta.instrumentName)}</p>
+                    <p class="mock-sub">${escapeHtml(meta.instrumentTag)}</p>
+                  </div>
+                </div>
+              </button>
+
+              ${middleZone}
+
+              <button class="tap-zone ${done('risk') ? 'found' : ''} ${wrongFlash('risk') ? 'wrong-flash' : ''}" data-tap="risk">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <strong style="font-size:13px;">Risk Level</strong>
+                  <span style="font-size:12px;font-weight:700;color:var(--amber-text);">${escapeHtml(meta.riskLevel)}</span>
+                </div>
+                <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">${escapeHtml(meta.riskNote)}</div>
+              </button>
+
+              ${state.selectedPath !== 'stocks' ? `
+                <button class="tap-zone ${wrongFlash('toggle') ? 'wrong-flash' : ''}" data-tap="toggle" style="font-size:12.5px;font-weight:600;text-align:center;">
+                  ${state.selectedPath === 'ipo' ? 'Price option: Cut-off price  |  Custom bid' : 'Investment type: Monthly SIP  |  One-time'}
+                </button>
+              ` : ''}
+
+              <button class="tap-zone ${done('amount') ? 'found' : ''} ${wrongFlash('amount') ? 'wrong-flash' : ''}" data-tap="amount">
+                <div style="font-size:11.5px;color:var(--text-subtle);">${escapeHtml(meta.amountLabel)}</div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:3px;">
+                  <strong style="font-size:18px;">${state.selectedPath === 'stocks' || state.selectedPath === 'ipo' ? escapeHtml(meta.defaultAmount) : '₹' + escapeHtml(meta.defaultAmount)}</strong>
+                  <span style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(meta.minNote)}</span>
+                </div>
+              </button>
+
+              ${actionRow}
+            </section>
+          </div>
+          ${modalHtml}
+        `;
+      }
+
+      function renderClarity() {
+        const meta = Engine.PATH_META[state.selectedPath];
+        const res = state.clarityResult;
+        let resultHtml = '';
+
+        if (res && res.status === 'clear') {
+          resultHtml = `
+            <section class="check-card" aria-label="Clarity check passed">
+              <strong style="font-size:16px;">${escapeHtml(res.heading)}</strong>
+              <div class="checklist-row">
+                <span class="checkmark" aria-hidden="true">✓</span>
+                <div><strong>What you’re buying:</strong> ${escapeHtml(meta.shortLabel)} — ${escapeHtml(meta.instrumentName)}</div>
+              </div>
+              <div class="checklist-row">
+                <span class="checkmark" aria-hidden="true">✓</span>
+                <div><strong>Why:</strong> ${escapeHtml(res.extracted.reasonSummary)}</div>
+              </div>
+              <div class="checklist-row">
+                <span class="checkmark" aria-hidden="true">✓</span>
+                <div><strong>Time Horizon:</strong> ${escapeHtml(res.extracted.timeline)}</div>
+              </div>
+              <div class="checklist-row">
+                <span class="checkmark" aria-hidden="true">✓</span>
+                <div><strong>Risk:</strong> ${escapeHtml(res.extracted.riskText)}</div>
+              </div>
+              <button class="btn-primary" id="btn-continue-invest">Continue to Invest</button>
+            </section>
+          `;
+        } else if (res && res.status === 'not_clear') {
+          resultHtml = `
+            <section class="lesson-card" aria-label="30-second context check">
+              <span class="pill" style="background:var(--surface);color:var(--amber-text);border-color:var(--amber-border);">30-second context check</span>
+              <p style="margin:0;font-size:14px;font-weight:650;">${escapeHtml(res.heading)}</p>
+              <div style="background:var(--surface);border:1px solid var(--amber-border);border-radius:10px;padding:11px;font-size:13px;">
+                <strong>${escapeHtml(res.lessonTitle)}</strong>
+                <p style="margin:4px 0 0;color:var(--text-muted);">${escapeHtml(res.lessonBody)}</p>
+              </div>
+              <button class="btn-primary" id="btn-edit-clarity">Refine my answer</button>
+              <button class="btn-secondary" id="btn-skip-clarity">Skip and continue</button>
+            </section>
+          `;
+        }
+
+        return `
+          <header class="topbar">
+            <button class="icon-btn" id="btn-back-home">← Home</button>
+            <strong style="font-size:15px;">Clarity Check</strong>
+            <span style="font-size:12px;color:var(--text-subtle);">${escapeHtml(meta.shortLabel)}</span>
+          </header>
+
+          <div class="content">
+            <div>
+              <h1 style="margin:0;font-size:21px;line-height:1.25;letter-spacing:-0.02em;">Before you invest, tell us what you’re doing.</h1>
+              <p style="margin:6px 0 0;font-size:14px;color:var(--text-muted);">What are you going to buy and why?</p>
+            </div>
+
+            <form id="clarity-form" style="display:flex;flex-direction:column;gap:10px;">
+              <label for="clarity-textarea" class="sr-only">Your reasoning</label>
+              <textarea id="clarity-textarea" class="clarity-box" placeholder="Example: I want to save for 3 years and understand the risk...">${escapeHtml(state.clarityInput)}</textarea>
+              <button class="btn-primary" type="submit">Check my clarity</button>
+            </form>
+
+            <div class="chips" aria-label="Example answers to test">
+              <button class="chip" data-clarity-example="My friend told me it will go up">Try: “My friend told me it will go up”</button>
+              <button class="chip" data-clarity-example="I want to save for 3 years and understand the risk">Try: “I want to save for 3 years and understand the risk”</button>
+            </div>
+
+            ${resultHtml}
+          </div>
+        `;
+      }
+
+      function renderHandoff() {
+        const meta = Engine.PATH_META[state.selectedPath];
+        const statusText = state.claritySkipped ? 'Skipped (soft gate)' : 'Cleared';
+
+        return `
+          <header class="topbar">
+            <button class="icon-btn" id="btn-back-home">← Home</button>
+            <strong style="font-size:15px;">Order Review (Mock)</strong>
+            <span class="pill" style="background:var(--surface-soft);color:var(--text-muted);border-color:var(--border);">No real money</span>
+          </header>
+
+          <div class="content">
+            <div>
+              <span class="pill">${state.handoffConfirmed ? 'Prototype flow complete' : 'Mocked Groww handoff'}</span>
+              <h1 style="margin:8px 0 4px;font-size:21px;letter-spacing:-0.02em;">${escapeHtml(meta.instrumentName)}</h1>
+              <p style="margin:0;font-size:13.5px;color:var(--text-muted);">${escapeHtml(meta.instrumentTag)}</p>
+            </div>
+
+            <section class="summary-table" aria-label="Order summary">
+              <div class="summary-row">
+                <span class="k">Learning path</span>
+                <span class="v">${escapeHtml(meta.shortLabel)}</span>
+              </div>
+              <div class="summary-row">
+                <span class="k">${escapeHtml(meta.amountLabel)}</span>
+                <span class="v">${state.selectedPath === 'stocks' || state.selectedPath === 'ipo' ? escapeHtml(state.orderAmount || meta.defaultAmount) : '₹' + escapeHtml(state.orderAmount || meta.defaultAmount)}</span>
+              </div>
+              <div class="summary-row">
+                <span class="k">Clarity Check</span>
+                <span class="v" style="color:${state.claritySkipped ? 'var(--amber-text)' : 'var(--green-dark)'};">${escapeHtml(statusText)}</span>
+              </div>
+              <div class="summary-row">
+                <span class="k">Transaction mode</span>
+                <span class="v">Prototype preview only</span>
+              </div>
+            </section>
+
+            ${state.handoffConfirmed
+              ? `
+                <section class="check-card">
+                  <strong>First step complete.</strong>
+                  <p style="margin:0;font-size:13.5px;color:var(--text-muted);">This is a prototype. No real transaction was made. In the real Groww app, you would now be on the actual order confirmation screen.</p>
+                  <button class="btn-secondary" id="btn-reset-all">Restart prototype</button>
+                </section>
+              `
+              : `
+                <button class="btn-primary" id="btn-confirm-order">Confirm mock ${escapeHtml(meta.ctaLabel)}</button>
+                <button class="btn-secondary" id="btn-back-clarity">Back to Clarity Check</button>
+              `
+            }
+
+            <div class="disclaimer-bar">
+              This is a learning prototype using fictional sample data. No real order is placed and no financial advice is given.
+            </div>
+          </div>
+        `;
+      }
+
+      function render() {
+        const app = document.getElementById('app');
+        if (state.screen === 'home') app.innerHTML = renderHome();
+        else if (state.screen === 'chat') app.innerHTML = renderChat();
+        else if (state.screen === 'practice') app.innerHTML = renderPractice();
+        else if (state.screen === 'clarity') app.innerHTML = renderClarity();
+        else if (state.screen === 'handoff') app.innerHTML = renderHandoff();
+        else app.innerHTML = renderHome();
+
+        bindEvents();
+      }
+
+      function bindEvents() {
+        const on = (id, fn) => {
+          const el = document.getElementById(id);
+          if (el) el.addEventListener('click', fn);
+        };
+
+        on('btn-start-clarity', startOrResumeClarity);
+        on('btn-back-home', () => goToScreen('home'));
+        on('btn-reset-all', resetAll);
+        on('btn-start-practice', () => startPractice(state.selectedPath));
+        on('btn-next-task', advancePracticeNow);
+        on('btn-open-clarity', openClarityFromModal);
+        on('btn-continue-invest', continueToInvest);
+        on('btn-skip-clarity', skipClarityAndContinue);
+        on('btn-confirm-order', confirmMockOrder);
+        on('btn-back-clarity', () => goToScreen('clarity'));
+        on('btn-edit-clarity', () => {
+          const ta = document.getElementById('clarity-textarea');
+          if (ta) ta.focus();
+        });
+
+        document.querySelectorAll('[data-fork]').forEach(btn => {
+          btn.addEventListener('click', () => handleForkChoice(btn.dataset.fork));
+        });
+
+        document.querySelectorAll('[data-heard-chip]').forEach(btn => {
+          btn.addEventListener('click', () => handleHeardDetail(btn.dataset.heardChip, ''));
+        });
+
+        document.querySelectorAll('[data-q-chip]').forEach(btn => {
+          btn.addEventListener('click', () => handleQuestionAnswer(Number(btn.dataset.qIdx), btn.dataset.qChip));
+        });
+
+        const chatForm = document.getElementById('chat-form');
+        if (chatForm) {
+          chatForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const val = input ? input.value.trim() : '';
+            if (!val) return;
+            if (state.chatStage === 'heard_detail') {
+              handleHeardDetail('', val);
+            } else if (state.chatStage.startsWith('q')) {
+              handleQuestionAnswer(Number(state.chatStage.slice(1)), val);
+            }
+          });
+        }
+
+        document.querySelectorAll('[data-tap]').forEach(btn => {
+          btn.addEventListener('click', () => handlePracticeTap(btn.dataset.tap));
+        });
+
+        document.querySelectorAll('[data-switch-path]').forEach(btn => {
+          btn.addEventListener('click', () => switchPracticePath(btn.dataset.switchPath));
+        });
+
+        const clarityForm = document.getElementById('clarity-form');
+        if (clarityForm) {
+          clarityForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const ta = document.getElementById('clarity-textarea');
+            submitClarityCheck(ta ? ta.value : '');
+          });
+        }
+
+        const clarityTa = document.getElementById('clarity-textarea');
+        if (clarityTa) {
+          clarityTa.addEventListener('input', () => {
+            state.clarityInput = clarityTa.value;
+            saveState();
+          });
+        }
+
+        document.querySelectorAll('[data-clarity-example]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            submitClarityCheck(btn.dataset.clarityExample);
+          });
+        });
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>
